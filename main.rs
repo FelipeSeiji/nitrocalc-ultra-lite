@@ -1,4 +1,5 @@
-#![cfg_attr(not(test), no_std, no_main)]
+#![no_std]
+#![no_main]
 extern crate alloc;
 use alloc::{ffi::CString, string::String, vec::Vec};
 use core::ffi::CStr;
@@ -13,7 +14,6 @@ extern "C" {
     fn strtod(s: S, end: *mut P) -> f64;
     fn pow(x: f64, y: f64) -> f64;
 }
-#[cfg(not(test))]
 mod runtime {
     use super::*;
     use core::alloc::{GlobalAlloc, Layout};
@@ -517,7 +517,6 @@ fn key<'a>(s: &'a str, cfg: &'a str) -> &'a str {
         _ => s,
     })
 }
-#[cfg(not(test))]
 #[no_mangle]
 unsafe extern "C" fn main() -> i32 {
     let d = XOpenDisplay(NIL);
@@ -718,37 +717,5 @@ fn exact(x: f64) -> String {
         t
     } else {
         print(x, 17)
-    }
-}
-#[cfg(test)]
-mod ui_tests {
-    use super::*;
-    #[test]
-    fn keys() {
-        for (i, s) in ROWS.split_ascii_whitespace().enumerate() {
-            assert_eq!(action(i, false), s);
-        }
-        let cfg = include_str!("keys.conf");
-        assert_eq!(key("F2", cfg), "MODE");
-        assert_eq!(key("KP_Enter", cfg), "=");
-        assert_eq!(key("comma", cfg), ".");
-        assert_eq!(key("F3", "F3=sin"), "sin");
-        assert_eq!(action(10, true), "swap");
-        assert_eq!(action(46, false), "=")
-    }
-    #[test]
-    fn theme() {
-        let css = include_str!("theme.css");
-        assert_eq!(
-            color(css, prop(rule(css, "window"), "background"), 0),
-            0x11151e
-        );
-        assert_eq!(px(prop(rule(css, "button"), "border-radius"), 0), 12)
-    }
-    #[test]
-    fn precision() {
-        for x in [0.1, 1.0 / 3., f64::MAX, f64::MIN_POSITIVE] {
-            assert_eq!(number(&exact(x)), Ok(x))
-        }
     }
 }

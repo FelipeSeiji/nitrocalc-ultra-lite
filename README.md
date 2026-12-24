@@ -32,21 +32,7 @@ Em keys.conf, use mode=ALG ou RPN, angle=DEG, RAD ou GRAD. Exemplo de atalho adi
 
 ## Desenvolvimento
 
-Use Rust 1.85 ou mais recente com GCC, GNU ld, libX11.so.6 e glibc no Linux x86-64. Compile com ./build.sh. Rode os testes com rustc --edition=2021 --test main.rs -o testes && ./testes. A compilação de produção usa no_std, aborta em caso de pânico e descarta tabelas de desenrolamento. O acesso Xlib usa o layout de eventos de 64 bits. A janela espera eventos sem temporizadores.
-
-## Comparação de desempenho
-
-A versão otimizada desenha diretamente na janela, compartilha fontes iguais e limita o redesenho durante a digitação. O arquivo comparativo-cpu.csv registra duas rodadas de 12 segundos por aplicativo em repouso e em uso (8 menos 3, uma vez por segundo). Antes representa a Ultra anterior. O campo cpu_ms é cumulativo dentro de cada bloco. As medições foram feitas com carregador, sem inferir consumo de bateria.
-
-Para repetir a comparação na bateria com os aplicativos instalados neste notebook, use `python3 teste-bateria.py 90 medicoes.csv` na pasta do projeto. A execução abre e fecha janelas de teste. O arquivo de saída é substituído. O roteiro usa BAT1, Python 3, X11 e xwininfo. Inicie com carga suficiente e o carregador desconectado. Mantenha a tela ativa, o brilho fixo e os outros aplicativos estáveis. O teste para se detectar recarga ou menos de 305 mAh. O relatório bateria.md é produzido ao final, na pasta das medições.
-
-## Otimização posterior à medição de bateria
-
-O arquivo velocidade.csv compara a versão medida na bateria (current) com a instalada depois (fast). Cada rodada executou 600 subtrações curtas (contas) ou 18 expressões de 141 caracteres (longas), com eventos de teclado enviados em sequência. cpu_ms é o tempo de CPU do processo por lote, sem incluir o servidor X. Foram feitas quatro rodadas de cada tipo por versão. O arquivo comparativo-cpu.csv é de uma etapa anterior. A compilação atual requer GNU strip com suporte a --strip-section-headers.
-
-## Revisão de memória e desenho
-
-Nos arquivos uso-normal.csv e economia.csv, fast identifica a versão anterior de 40.968 bytes e eco a revisão instalada de mesmo tamanho. A revisão usa tabelas de largura por fonte, consulta o teclado via XKB e agrupa redesenhos pendentes em lotes limitados. Em uso normal cada rodada mede 15 cálculos em 15 segundos, seguidos de três segundos em repouso. Em economia.csv, cada lote contém 600 subtrações ou 18 expressões de 141 caracteres em sequência rápida. CPU em milissegundos por lote. A comparação de energia em bateria.md é anterior a esta revisão.
+Use Rust 1.85 ou mais recente com GCC, GNU ld, libX11.so.6 e glibc no Linux x86-64. Compile com ./build.sh. A compilação de produção usa no_std, aborta em caso de pânico e descarta tabelas de desenrolamento. O acesso Xlib usa o layout de eventos de 64 bits. A janela espera eventos sem temporizadores.
 
 ## Licença
 
