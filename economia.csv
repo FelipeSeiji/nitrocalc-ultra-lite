@@ -1,0 +1,17 @@
+version,test,cpu_ms,pss_KiB
+fast,contas,18.7768,796
+fast,longas,22.7447,992
+eco,contas,13.0127,469
+eco,longas,14.4429,473
+eco,contas,10.7002,472
+eco,longas,11.7063,528
+fast,contas,19.5533,770
+fast,longas,20.0984,858
+fast,contas,23.7583,729
+fast,longas,16.0445,789
+eco,contas,11.8983,469
+eco,longas,13.0956,497
+eco,contas,15.5884,477
+eco,longas,13.3462,509
+fast,contas,20.5306,694
+fast,longas,22.5392,826

@@ -1,0 +1,15 @@
+@define-color base #11151e;
+@define-color key #202938;
+@define-color ink #e0e7f5;
+@define-color accent #61e3bf;
+window {background: @base; color: @ink;}
+button {background: @key; color: #a7c6ff; font: bold 15px Sans; border: none; box-shadow:none; text-shadow:none; margin:3px; padding:4px; min-width:52px; min-height:38px; border-radius:12px; transition:none;}
+#tool {color:@accent;font-size:13px;}
+#digit {background:#303b50;color:@ink;font-size:20px;}
+#op {color:@accent;font-size:23px;}
+#clear {color:#ffaca8;background:#422834;}
+#equals {background:@accent;color:#10242a;font-size:21px;}
+button:hover,button#digit:hover,button#clear:hover,button#equals:hover {background:#405674;color:white;}
+button:active,button#digit:active,button#clear:active,button#equals:active {background:#527090;}
+#info,#history {color:@accent;font:14px Sans;padding:9px;}
+#result {font: 32px Monospace;padding:8px 9px 18px;}

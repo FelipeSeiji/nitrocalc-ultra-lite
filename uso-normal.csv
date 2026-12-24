@@ -1,0 +1,5 @@
+versao,cpu_ms,pss_KiB,cpu_repouso_ms,private_KiB
+fast,10.708,484,0.0,364
+eco,11.017,388,0.0,300
+eco,9.615,385,0.0,300
+fast,8.833,488,0.0,368
