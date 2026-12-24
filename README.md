@@ -47,3 +47,7 @@ O arquivo velocidade.csv compara a versão medida na bateria (current) com a ins
 ## Revisão de memória e desenho
 
 Nos arquivos uso-normal.csv e economia.csv, fast identifica a versão anterior de 40.968 bytes e eco a revisão instalada de mesmo tamanho. A revisão usa tabelas de largura por fonte, consulta o teclado via XKB e agrupa redesenhos pendentes em lotes limitados. Em uso normal cada rodada mede 15 cálculos em 15 segundos, seguidos de três segundos em repouso. Em economia.csv, cada lote contém 600 subtrações ou 18 expressões de 141 caracteres em sequência rápida. CPU em milissegundos por lote. A comparação de energia em bateria.md é anterior a esta revisão.
+
+## Licença
+
+[MIT](LICENSE) © 2026 Felipe Seiji.
