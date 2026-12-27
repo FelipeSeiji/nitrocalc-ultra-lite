@@ -201,7 +201,8 @@ struct Style {
     size: i32,
     r: i32,
 }
-unsafe fn style(d: P, css: &str, r: &str, base: Style) -> Style {
+type Font = (Id, &'static [u8; 256]);
+unsafe fn style(d: P, css: &str, r: &str, base: Style, fallback: &mut Option<Font>) -> Style {
     let mut f = prop(r, "font");
     if f.is_empty() {
         f = prop(rule(css, "button"), "font");
@@ -226,21 +227,30 @@ unsafe fn style(d: P, css: &str, r: &str, base: Style) -> Style {
         (base.font, base.widths)
     } else {
         let mut raw = XLoadQueryFont(d, c(&name).as_ptr());
-        if raw.is_null() {
-            raw = XLoadQueryFont(d, c"fixed".as_ptr())
+        let missing = raw.is_null();
+        if missing && fallback.is_some() {
+            fallback.unwrap()
+        } else {
+            if raw.is_null() {
+                raw = XLoadQueryFont(d, c"fixed".as_ptr())
+            }
+            if raw.is_null() {
+                return base;
+            }
+            // XFreeFontInfo leaves the server font open until X11 disconnects.
+            // The fixed startup palette owns one small advance table per font.
+            let fid = *raw.cast::<Id>().add(1);
+            let table = alloc::boxed::Box::leak(alloc::boxed::Box::new([0u8; 256]));
+            for (i, item) in table.iter_mut().enumerate() {
+                *item = XTextWidth(raw, &(i as i8), 1).clamp(0, 255) as u8;
+            }
+            XFreeFontInfo(NIL, raw, 1);
+            let loaded: Font = (fid, &*table);
+            if missing {
+                *fallback = Some(loaded);
+            }
+            loaded
         }
-        if raw.is_null() {
-            return base;
-        }
-        // XFreeFontInfo leaves the server font open until X11 disconnects.
-        // The fixed startup palette owns one small advance table per font.
-        let fid = *raw.cast::<Id>().add(1);
-        let table = alloc::boxed::Box::leak(alloc::boxed::Box::new([0u8; 256]));
-        for (i, item) in table.iter_mut().enumerate() {
-            *item = XTextWidth(raw, &(i as i8), 1).clamp(0, 255) as u8;
-        }
-        XFreeFontInfo(NIL, raw, 1);
-        (fid, &*table)
     };
     Style {
         bg: color(css, prop(r, "background"), base.bg),
@@ -605,7 +615,9 @@ unsafe extern "C" fn main() -> i32 {
     };
     let mut styles = Vec::with_capacity(12);
     styles.push(base);
-    let bt = style(d, &css, b, base);
+    // Several XLFD sizes can be absent. Load the fallback only once.
+    let mut fallback = None;
+    let bt = style(d, &css, b, base, &mut fallback);
     for k in [
         "#fn",
         "#tool",
@@ -623,7 +635,7 @@ unsafe extern "C" fn main() -> i32 {
         if k == "#history" && r == rule(&css, "#info") {
             styles.push(styles[9]);
         } else {
-            styles.push(style(d, &css, r, bt))
+            styles.push(style(d, &css, r, bt, &mut fallback))
         }
     }
     drop(css);
@@ -652,9 +664,11 @@ unsafe extern "C" fn main() -> i32 {
     let mut msg = "";
     // Merge queued changes, with a bounded batch for continuous input.
     let mut pending = 0u8;
+    let mut full = false;
     loop {
         if pending > 0 && (pending >= 24 || XEventsQueued(d, 0) == 0) {
-            v.draw(&m, msg, false);
+            v.draw(&m, msg, full);
+            full = false;
             pending = 0;
         }
         let mut e = [0; 24];
@@ -677,13 +691,15 @@ unsafe extern "C" fn main() -> i32 {
                 if (a, b) != (v.width, v.height) {
                     v.width = a;
                     v.height = b;
-                    v.draw(&m, msg, true)
+                    full = true;
+                    pending += 1;
                 }
                 continue;
             }
             12 if e[7] as i32 != 0 => continue,
             12 => {
-                v.draw(&m, msg, true);
+                full = true;
+                pending += 1;
                 continue;
             }
             6 | 8 => {
@@ -803,7 +819,8 @@ unsafe extern "C" fn main() -> i32 {
             v.rect(0, 35, v.width, 59, v.styles[0].bg, 0);
             v.text(&m.input, 16, 60, v.width - 32, v.styles[10], true);
         } else {
-            v.draw(&m, msg, matches!(k, "MODE" | "HIST" | "ANG"));
+            v.draw(&m, msg, full || matches!(k, "MODE" | "HIST" | "ANG"));
+            full = false;
         }
     }
     0
