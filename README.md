@@ -1,6 +1,13 @@
 # NitroCalc Ultra Lite
 
-## Complemento opcional
+## Janela principal
+
+Pressione F6 na calculadora para calcular com inteiros de 64 bits. Digite por exemplo 0xff + 0b10, com espaços, e confira as quatro bases no visor. Enter copia o resultado decimal. Esc retorna ao cálculo anterior. O operador ^ realiza XOR nesse campo. O executável nativo dispensa KDialog para esses cálculos.
+
+Estas alterações estão no código-fonte da branch principal. Para usá-las, recompile o projeto. Pacotes anteriores podem não incluir esses atalhos.
+
+
+## Script auxiliar
 
 O modo Programador aceita inteiros e operações com dois operandos separados por espaços. Exemplo: `nitrocalc-bases 0xff + 0b10`. Sem argumentos, abre um diálogo do KDialog. Operadores disponíveis: `+ - * // % ^ & | << >>`. Nesse modo, `^` significa XOR.
 
