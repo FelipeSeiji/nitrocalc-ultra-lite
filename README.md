@@ -1,5 +1,16 @@
 # NitroCalc Ultra Lite
 
+## Complemento opcional
+
+O modo Programador aceita inteiros e operações com dois operandos separados por espaços. Exemplo: `nitrocalc-bases 0xff + 0b10`. Sem argumentos, abre um diálogo do KDialog. Operadores disponíveis: `+ - * // % ^ & | << >>`. Nesse modo, `^` significa XOR.
+
+Depois de instalar o programa principal, execute na raiz do repositório:
+
+```sh
+install -Dm755 nitrocalc-bases "$HOME/.local/bin/nitrocalc-bases"
+```
+
+
 Calculadora científica em Rust para Linux x86-64, inspirada no XCalc. Funciona em X11 e XWayland, sem GTK ou Qt. Inclui modos algébrico e RPN, histórico local, memória, temas e atalhos configuráveis.
 
 ## Primeiros passos
