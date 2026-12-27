@@ -1,0 +1,27 @@
+#!/usr/bin/python3
+"""Instale em ~/.local/bin com chmod +x. Inteiros com prefixos 0x, 0o e 0b."""
+import operator as op, subprocess as sp, sys
+ops = {'+':op.add,'-':op.sub,'*':op.mul,'//':op.floordiv,'%':op.mod,'&':op.and_,
+       '|':op.or_,'^':op.xor,'<<':op.lshift,'>>':op.rshift}
+def compute(expr):
+    tokens = expr.split()
+    if len(tokens) not in (1,3): raise ValueError
+    x = int(tokens[0],0)
+    if len(tokens)==3:
+        y = int(tokens[2],0)
+        if not (0 <= y <= 1024) and tokens[1] in ('<<','>>'): raise ValueError
+        x = ops[tokens[1]](x,y)
+    return f'Decimal   {x}\nHexadecimal   {hex(x)}\nOctal   {oct(x)}\nBinário   {bin(x)}'
+if __name__ == '__main__':
+    if sys.argv[1:]:
+        print(compute(' '.join(sys.argv[1:])))
+    else:
+        prompt='Digite um inteiro ou operação com espaços. Ex. 0xFF + 0b10\nOperadores  +  -  *  //  %  &  |  ^  <<  >>'
+        value='0xFF + 0b10'
+        result=''
+        while True:
+            r=sp.run(['kdialog','--title','NitroCalc • Programador','--inputbox',result+'\n'+prompt,value],capture_output=True,text=True)
+            if r.returncode: break
+            value=r.stdout.strip()
+            try: result=compute(value)
+            except (ValueError,KeyError,ArithmeticError): result='Verifique os números e o operador.'
