@@ -3,6 +3,7 @@
 extern crate alloc;
 use alloc::{ffi::CString, string::String, vec::Vec};
 use core::ffi::CStr;
+use core::fmt::Write;
 type P = *mut i8;
 type S = *const i8;
 const NIL: P = core::ptr::null_mut();
@@ -250,7 +251,38 @@ unsafe fn style(d: P, css: &str, r: &str, base: Style) -> Style {
         r: px(prop(r, "border-radius"), base.r),
     }
 }
+fn integer(s: &str) -> Option<i64> {
+    for (prefix, base) in [("0x", 16), ("0o", 8), ("0b", 2)] {
+        if let Some(n) = s.strip_prefix(prefix) {
+            return i64::from_str_radix(n, base).ok();
+        }
+    }
+    s.parse().ok()
+}
+fn evaluate(s: &str) -> Option<i64> {
+    let mut it = s.split_ascii_whitespace();
+    let x = integer(it.next()?)?;
+    let Some(op) = it.next() else { return Some(x) };
+    let y = integer(it.next()?)?;
+    if it.next().is_some() {
+        return None;
+    }
+    match op {
+        "+" => x.checked_add(y),
+        "-" => x.checked_sub(y),
+        "*" => x.checked_mul(y),
+        "/" | "//" => x.checked_div(y),
+        "%" => x.checked_rem(y),
+        "&" => Some(x & y),
+        "|" => Some(x | y),
+        "^" => Some(x ^ y),
+        "<<" => x.checked_shl(y.try_into().ok()?),
+        ">>" => x.checked_shr(y.try_into().ok()?),
+        _ => None,
+    }
+}
 struct View {
+    bases: Option<String>,
     d: P,
     w: Id,
     g: P,
@@ -420,6 +452,32 @@ impl View {
     unsafe fn draw(&self, m: &Calc, msg: &str, full: bool) {
         let h = if full { self.height } else { self.top() };
         self.rect(0, 0, self.width, h, self.styles[0].bg, 0);
+        if let Some(s) = &self.bases {
+            self.text(
+                "F6 Bases   0xff + 0b10   Enter: copiar   Esc: voltar",
+                12,
+                18,
+                self.width - 24,
+                self.styles[9],
+                false,
+            );
+            self.text(s, 12, 40, self.width - 24, self.styles[9], false);
+            let line = match evaluate(s) {
+                Some(n) => {
+                    let mut l = String::new();
+                    let _ = write!(l, "Dec {n}  Hex {n:X}  Oct {n:o}  Bin {n:b}");
+                    l
+                }
+                None => "Separe operandos e operador com espacos".into(),
+            };
+            self.text(&line, 12, 65, self.width - 24, self.styles[9], false);
+            if full {
+                for i in 0..47 {
+                    self.button(m, i)
+                }
+            }
+            return;
+        }
         let mut top = if !msg.is_empty() {
             String::from(msg)
         } else if m.rpn {
@@ -433,7 +491,7 @@ impl View {
             m.hist
                 .last()
                 .cloned()
-                .unwrap_or_else(|| "NitroCalc  /  Ultra Lite".into())
+                .unwrap_or_else(|| "NitroCalc  /  F6 Bases".into())
         };
         top.push_str("     M  ");
         top.push_str(&fmt(m.mem));
@@ -576,6 +634,7 @@ unsafe extern "C" fn main() -> i32 {
     XSelectInput(d, w, 1 | 4 | 8 | 32 | 64 | 32768 | 131072);
     let g = XCreateGC(d, w, 0, NIL);
     let mut v = View {
+        bases: None,
         d,
         w,
         g,
@@ -666,6 +725,45 @@ unsafe extern "C" fn main() -> i32 {
             }
             _ => continue,
         };
+        if k == "F6" || (v.bases.is_some() && k == "AC") {
+            v.bases = if v.bases.is_some() {
+                None
+            } else {
+                Some(String::new())
+            };
+            v.draw(&m, "", true);
+            continue;
+        }
+        if let Some(s) = &mut v.bases {
+            match k {
+                "DEL" => {
+                    s.pop();
+                }
+                "=" | "COPY" => {
+                    if let Some(n) = evaluate(s) {
+                        v.copy.clear();
+                        let _ = write!(v.copy, "{n}");
+                        XSetSelectionOwner(d, v.clip, w, 0);
+                        *s = v.copy.clone();
+                    }
+                }
+                _ if s.len() < 62 => {
+                    let part = match k {
+                        "space" => " ",
+                        "ampersand" => "&",
+                        "bar" => "|",
+                        "less" => "<",
+                        "greater" => ">",
+                        _ if k.len() == 1 => k,
+                        _ => "",
+                    };
+                    s.push_str(part)
+                }
+                _ => (),
+            }
+            v.draw(&m, "", false);
+            continue;
+        }
         let clean = msg.is_empty();
         msg = "";
         match k {
