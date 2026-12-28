@@ -1,5 +1,9 @@
 # NitroCalc Ultra Lite
 
+## Renderização adaptativa em v1.0.3
+
+A calculadora agrupa movimentos do ponteiro e eventos de redimensionamento consecutivos. Cliques e teclas mantêm a ordem de entrada.
+
 ## Janela principal
 
 Pressione F6 na calculadora para calcular com inteiros de 64 bits. Digite por exemplo 0xff + 0b10, com espaços, e confira as quatro bases no visor. Enter copia o resultado decimal. Esc retorna ao cálculo anterior. O operador ^ realiza XOR nesse campo. O executável nativo dispensa KDialog para esses cálculos.

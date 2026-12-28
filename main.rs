@@ -1,5 +1,6 @@
 #![no_std]
 #![no_main]
+mod adaptive;
 extern crate alloc;
 use alloc::{ffi::CString, string::String, vec::Vec};
 use core::ffi::CStr;
@@ -116,6 +117,7 @@ extern "C" {
     fn XSetFont(d: P, g: P, f: Id);
     fn XTextWidth(f: P, s: S, n: i32) -> i32;
     fn XDrawString(d: P, w: Id, g: P, x: i32, y: i32, s: S, n: i32);
+    fn XPeekEvent(d: P, e: *mut Event) -> i32;
     fn XNextEvent(d: P, e: *mut Event);
     fn XkbLookupKeySym(d: P, code: u8, state: u32, mods: *mut u32, sym: *mut Id) -> i32;
     fn XKeysymToString(k: Id) -> S;
@@ -663,16 +665,34 @@ unsafe extern "C" fn main() -> i32 {
     XMapWindow(d, w);
     let mut msg = "";
     // Merge queued changes, with a bounded batch for continuous input.
-    let mut pending = 0u8;
+    let mut pending = 0u16;
+    let mut limit = 96;
     let mut full = false;
     loop {
-        if pending > 0 && (pending >= 24 || XEventsQueued(d, 0) == 0) {
+        if pending > 0 && (pending >= limit || XEventsQueued(d, 1) == 0) {
             v.draw(&m, msg, full);
             full = false;
             pending = 0;
         }
         let mut e = [0; 24];
         XNextEvent(d, &mut e);
+        if matches!(e[0] as i32, 6 | 12 | 22) && pending == 0 {
+            limit = if adaptive::pressure() != 0 { 384 } else { 96 };
+        }
+        // Keep the last pointer position without swallowing clicks or keys.
+        if e[0] as i32 == 6 {
+            for _ in 0..limit {
+                if XEventsQueued(d, 1) == 0 {
+                    break;
+                }
+                let mut next = [0; 24];
+                XPeekEvent(d, &mut next);
+                if next[0] as i32 != 6 {
+                    break;
+                }
+                XNextEvent(d, &mut e);
+            }
+        }
         let pos = if matches!(e[0] as i32, 4..=6) {
             v.hit(e[8] as i32, (e[8] >> 32) as i32)
         } else {
@@ -705,7 +725,7 @@ unsafe extern "C" fn main() -> i32 {
             6 | 8 => {
                 let old = v.hover;
                 v.hover = if e[0] as i32 == 8 { -1 } else { pos };
-                if old != v.hover {
+                if old != v.hover && !full {
                     v.button(&m, old);
                     v.button(&m, v.hover)
                 }
