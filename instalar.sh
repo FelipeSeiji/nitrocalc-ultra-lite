@@ -18,3 +18,6 @@ Icon=accessories-calculator
 Categories=Utility;Calculator;
 Terminal=false
 END
+if [ -x nitrocalc-bases ]; then
+  install -m755 nitrocalc-bases "$HOME/.local/bin/"
+fi

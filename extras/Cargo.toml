@@ -1,0 +1,10 @@
+[package]
+name="nitrocalc-bases"
+version="1.0.0"
+edition="2021"
+[profile.release]
+strip=true
+opt-level="s"
+[dependencies]
+num-bigint="0.4"
+num-integer="0.1"

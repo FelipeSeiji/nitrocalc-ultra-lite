@@ -1,5 +1,7 @@
 # NitroCalc Ultra Lite
 
+As instruções de compilação abaixo valem para a branch principal. Os pacotes de versões anteriores podem conter auxiliares antigos.
+
 ## Renderização adaptativa em v1.0.3
 
 A calculadora agrupa movimentos do ponteiro e eventos de redimensionamento consecutivos. Cliques e teclas mantêm a ordem de entrada.
@@ -11,13 +13,15 @@ Pressione F6 na calculadora para calcular com inteiros de 64 bits. Digite por ex
 Os executáveis desta versão incluem os atalhos descritos acima.
 
 
-## Script auxiliar
+## Auxiliar em Rust
 
 O modo Programador aceita inteiros e operações com dois operandos separados por espaços. Exemplo: `nitrocalc-bases 0xff + 0b10`. Sem argumentos, abre um diálogo do KDialog. Operadores disponíveis: `+ - * // % ^ & | << >>`. Nesse modo, `^` significa XOR.
 
 Depois de instalar o programa principal, execute na raiz do repositório:
 
 ```sh
+cargo build --release --locked --manifest-path extras/Cargo.toml
+cp extras/target/release/nitrocalc-bases .
 install -Dm755 nitrocalc-bases "$HOME/.local/bin/nitrocalc-bases"
 ```
 
